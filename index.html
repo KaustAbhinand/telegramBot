@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pong Game</title>
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      touch-action: none; /* prevent page scrolling while playing */
+    }
+    canvas {
+      background: #222;
+      display: block;
+      border: 2px solid #fff;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="pong" width="400" height="600"></canvas>
+
+  <script>
+    const canvas = document.getElementById("pong");
+    const ctx = canvas.getContext("2d");
+
+    // Paddle properties
+    const paddle = {
+      x: canvas.width / 2 - 50,
+      y: canvas.height - 20,
+      width: 100,
+      height: 10,
+      speed: 7,
+      dx: 0
+    };
+
+    // Ball properties
+    const ball = {
+      x: canvas.width / 2,
+      y: 50,
+      radius: 8,
+      dx: 3,
+      dy: 3,
+      speed: 4
+    };
+
+    let score = 0;
+    let gameOver = false;
+
+    // Draw paddle
+    function drawPaddle() {
+      ctx.fillStyle = "#0f0";
+      ctx.fillRect(paddle.x, paddle.y, paddle.width, paddle.height);
+    }
+
+    // Draw ball
+    function drawBall() {
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#f00";
+      ctx.fill();
+      ctx.closePath();
+    }
+
+    // Draw score
+    function drawScore() {
+      ctx.fillStyle = "#fff";
+      ctx.font = "16px Arial";
+      ctx.fillText("Score: " + score, 10, 20);
+    }
+
+    // Move paddle
+    function movePaddle() {
+      paddle.x += paddle.dx;
+
+      // Keep paddle inside canvas
+      if (paddle.x < 0) paddle.x = 0;
+      if (paddle.x + paddle.width > canvas.width) {
+        paddle.x = canvas.width - paddle.width;
+      }
+    }
+
+    // Move ball
+    function moveBall() {
+      ball.x += ball.dx;
+      ball.y += ball.dy;
+
+      // Wall collision
+      if (ball.x + ball.radius > canvas.width || ball.x - ball.radius < 0) {
+        ball.dx *= -1;
+      }
+      if (ball.y - ball.radius < 0) {
+        ball.dy *= -1;
+      }
+
+      // Bottom - game over
+      if (ball.y + ball.radius > canvas.height) {
+        gameOver = true;
+        setTimeout(() => {
+          alert("Game Over! Final Score: " + score);
+          document.location.reload();
+        }, 100);
+      }
+
+      // Paddle collision
+      if (
+        ball.y + ball.radius >= paddle.y &&
+        ball.x >= paddle.x &&
+        ball.x <= paddle.x + paddle.width
+      ) {
+        ball.dy *= -1; // bounce
+        ball.speed += 0.3;
+        ball.dx *= 1.05;
+        ball.dy *= 1.05;
+        score++;
+      }
+    }
+
+    // Keyboard controls (still works on PC)
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") paddle.dx = paddle.speed;
+      else if (e.key === "ArrowLeft") paddle.dx = -paddle.speed;
+    });
+    document.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") paddle.dx = 0;
+    });
+
+    // Touch controls (for mobile)
+    canvas.addEventListener("touchstart", handleTouch);
+    canvas.addEventListener("touchmove", handleTouch);
+
+    function handleTouch(e) {
+      const touch = e.touches[0];
+      const touchX = touch.clientX - canvas.getBoundingClientRect().left;
+
+      // Center paddle on touch
+      paddle.x = touchX - paddle.width / 2;
+
+      // Prevent scrolling
+      e.preventDefault();
+    }
+
+    // Main game loop
+    function update() {
+      if (gameOver) return;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawPaddle();
+      drawBall();
+      drawScore();
+
+      movePaddle();
+      moveBall();
+
+      requestAnimationFrame(update);
+    }
+
+    update();
+  </script>
+</body>
+</html>
