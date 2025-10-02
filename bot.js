@@ -1,23 +1,19 @@
+require("dotenv").config(); // load token from .env
 const { Telegraf } = require("telegraf");
 
-// Replace with your token from BotFather
-const bot = new Telegraf("YOUR_BOT_TOKEN");
+const bot = new Telegraf(process.env.BOT_TOKEN);
 
 // Start command
-bot.start((ctx) => ctx.reply("👋 Hello! Send me your symptoms."));
+bot.start((ctx) => ctx.reply("👋 Welcome! Type /play to play Pong."));
 
-// Example: echo symptoms (later you can call your API here)
-bot.on("text", async (ctx) => {
-  const symptoms = ctx.message.text;
-  // Here call your ML API with symptoms
-  // Example response
-  const response = `Disease: Flu (80%)\nTreatment: Rest, fluids, paracetamol`;
-  await ctx.reply(response);
+// /play command to launch the game
+bot.command("play", (ctx) => {
+  ctx.sendGame("pong"); // "pong" = short_name you registered in BotFather
 });
 
 // Launch the bot
 bot.launch();
 
-// Graceful stop (for Heroku/Render etc.)
+// Graceful stop for cloud hosting
 process.once("SIGINT", () => bot.stop("SIGINT"));
 process.once("SIGTERM", () => bot.stop("SIGTERM"));
